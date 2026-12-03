@@ -26,6 +26,7 @@
     "appId": "com.interviewai.spekticmac",
     "productName": "Spektic",
     "mac": {
+      "icon": "build/icon.icns",
       "category": "public.app-category.education",
       "target": [
         {
@@ -52,7 +53,8 @@
       }
     },
     "directories": {
-      "output": "dist"
+      "output": "dist",
+      "buildResources": "build"
     }
   }
 }
