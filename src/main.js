@@ -158,7 +158,7 @@ function killUnauthorizedSockets() {
       } else if (line.startsWith('c')) {
         currentCmd = line.substring(1).toLowerCase()
         if (currentPid && !SYSTEM_WHITELISTED_PIDS.has(currentPid)) {
-          const isSpektic = currentPid === process.pid || currentCmd.includes('spektic') || currentCmd.includes('electron')
+          const isSpektic = currentPid === process.pid || currentPid === process.ppid || currentCmd.includes('spektic')
           const isSystem = (
             currentCmd.includes('mdnsresponder') ||
             currentCmd.includes('launchd') ||
@@ -355,11 +355,10 @@ function setupNetworkSecurity() {
       const url = new URL(details.url)
       const hostname = url.hostname.toLowerCase()
       const isAllowed = ALLOWED_DOMAINS.some(d => hostname.includes(d) || hostname === d)
-      if (isAllowed || url.protocol === 'data:' || url.protocol === 'blob:' || url.protocol === 'file:') {
-        callback({ cancel: false })
+      if (isAllowed || url.protocol === 'data:' || url.protocol === 'blob:' || url.protocol === 'file:' || url.protocol === 'devtools:') {
+        callback({ cancel: url.protocol === 'devtools:' })
       } else {
-        // Allow external links (e.g. customized coding tests or dynamic recruiter links)
-        callback({ cancel: false })
+        callback({ cancel: true })
       }
     } catch (e) { 
       callback({ cancel: false }) 
@@ -420,7 +419,8 @@ const PROHIBITED_MAC_APPS = [
   'Skype', 'Slack', 'Discord', 'Telegram', 'WhatsApp', 'TeamViewer', 'AnyDesk',
   'RustDesk', 'Parsec', 'UltraViewer', 'CleanShot X', 'Shottr',
   'Notes', 'TextEdit', 'Calculator', 'Pages', 'Microsoft Word',
-  'Preview', 'Sublime Text', 'VSCode', 'Terminal', 'iTerm', 'Activity Monitor'
+  'Preview', 'Sublime Text', 'VSCode', 'Terminal', 'iTerm', 'Activity Monitor',
+  'Cluely', 'InterviewCoder', 'Parakeet', 'LockedIn', 'FinalRound', 'ollama', 'llama-server', 'lmstudio'
 ]
 
 function killProhibitedProcesses() {
